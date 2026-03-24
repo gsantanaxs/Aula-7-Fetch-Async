@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de API - Sorveteria Artesanal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Barlow', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #533014 0%, #8b5e1f 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        @media (max-width: 800px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            border: 2px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .section h2 {
+            color: #533014;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #533014;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Barlow', sans-serif;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #533014;
+            box-shadow: 0 0 5px rgba(83, 48, 20, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #533014;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #8b5e1f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(83, 48, 20, 0.3);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #991b1b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-small {
+            flex: 0 1 auto;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .response-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .response-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .response-content {
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .loading {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        .success {
+            color: #059669;
+            background: #ecfdf5;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #059669;
+        }
+
+        .error {
+            color: #dc2626;
+            background: #fee;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .warning {
+            color: #d97706;
+            background: #fef3c7;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #d97706;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .status-success {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .status-error {
+            background: #fee;
+            color: #dc2626;
+        }
+
+        .status-loading {
+            background: #fef3c7;
+            color: #d97706;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍦 Teste de API - Sorveteria Artesanal</h1>
+            <p>Teste as funcionalidades de Fetch API, Async/Await e Manipulação de DOM</p>
+        </div>
+
+        <div class="content">
+            <!-- SEÇÃO: CATEGORIAS -->
+            <div class="section">
+                <h2>📂 Categorias</h2>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="obterCategorias()">
+                        ✓ Obter Categorias (GET)
+                    </button>
+                    <button class="btn-success btn-small" onclick="limparResposta('categorias')">
+                        Limpar
+                    </button>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label for="catNome">Nome da Categoria:</label>
+                        <input type="text" id="catNome" placeholder="Ex: Cremoso Deluxe">
+                    </div>
+                    <div class="form-group">
+                        <label for="catDesc">Descrição:</label>
+                        <textarea id="catDesc" placeholder="Ex: Sorvetes super cremosos e deliciosos"></textarea>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-success" onclick="criarCategoria()">
+                        + Criar Categoria (POST)
+                    </button>
+                </div>
+
+                <div id="resposta-categorias" class="response-section" style="display: none;">
+                    <h3>Resposta:</h3>
+                    <div id="conteudo-categorias" class="response-content"></div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO: PRODUTOS -->
+            <div class="section">
+                <h2>📦 Produtos</h2>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="obterProdutos()">
+                        ✓ Obter Produtos (GET)
+                    </button>
+                    <button class="btn-success btn-small" onclick="limparResposta('produtos')">
+                        Limpar
+                    </button>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label for="prodNome">Nome do Produto:</label>
+                        <input type="text" id="prodNome" placeholder="Ex: Sorvete de Framboesa">
+                    </div>
+                    <div class="form-group">
+                        <label for="prodPreco">Preço (R$):</label>
+                        <input type="number" id="prodPreco" placeholder="Ex: 25.50" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="prodCategoria">Categoria:</label>
+                        <select id="prodCategoria">
+                            <option value="">Selecione uma categoria</option>
+                            <option value="Cremoso">Cremoso</option>
+                            <option value="Frutado">Frutado</option>
+                            <option value="Vegano">Vegano</option>
+                            <option value="Sem Lactose">Sem Lactose</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-success" onclick="criarProduto()">
+                        + Criar Produto (POST)
+                    </button>
+                </div>
+
+                <div id="resposta-produtos" class="response-section" style="display: none;">
+                    <h3>Resposta:</h3>
+                    <div id="conteudo-produtos" class="response-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO: TESTES AVANÇADOS -->
+        <div style="padding: 0 30px 30px;">
+            <div class="section">
+                <h2>🧪 Testes Avançados</h2>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="testarConexao()">
+                        📡 Testar Conexão
+                    </button>
+                    <button class="btn-danger" onclick="simularTimeout()">
+                        ⏱️ Simular Timeout
+                    </button>
+                    <button class="btn-warning" onclick="testarErro()">
+                        ❌ Testar Erro 404
+                    </button>
+                </div>
+
+                <div id="resposta-teste" class="response-section" style="display: none; margin-top: 15px;">
+                    <h3>Resultado do Teste:</h3>
+                    <div id="conteudo-teste" class="response-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+        const REQUEST_TIMEOUT = 5000;
+
+        // 🌐 REQUISIÇÃO GENÉRICA COM TIMEOUT
+        async function fazerRequisicao(url, opcoes = {}) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+
+            try {
+                const resposta = await fetch(url, {
+                    ...opcoes,
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeout);
+
+                if (!resposta.ok) {
+                    throw new Error(`Erro ${resposta.status}: ${resposta.statusText}`);
+                }
+
+                if (resposta.status === 204) {
+                    return { sucesso: true };
+                }
+
+                return await resposta.json();
+            } catch (erro) {
+                clearTimeout(timeout);
+
+                if (erro.name === 'AbortError') {
+                    throw new Error('⏱️ Tempo limite excedido (Timeout)');
+                } else if (erro instanceof TypeError) {
+                    throw new Error('❌ Não foi possível conectar ao servidor');
+                } else {
+                    throw erro;
+                }
+            }
+        }
+
+        // 📄 EXIBIR RESPOSTA
+        function exibirResposta(seletor, dados, status = 'success') {
+            const elemento = document.getElementById(`resposta-${seletor}`);
+            const conteudo = document.getElementById(`conteudo-${seletor}`);
+
+            const badge = `<div class="status-badge status-${status}">Status: ${status}</div>`;
+            const json = JSON.stringify(dados, null, 2);
+
+            conteudo.innerHTML = badge + json;
+            elemento.style.display = 'block';
+        }
+
+        // 🗑️ LIMPAR RESPOSTA
+        function limparResposta(seletor) {
+            const elemento = document.getElementById(`resposta-${seletor}`);
+            elemento.style.display = 'none';
+        }
+
+        // 📂 CATEGORIAS
+        async function obterCategorias() {
+            try {
+                const dados = await fazerRequisicao(`${API_BASE_URL}/`);
+                exibirResposta('categorias', dados, 'success');
+            } catch (erro) {
+                exibirResposta('categorias', { erro: erro.message }, 'error');
+            }
+        }
+
+        async function criarCategoria() {
+            const nome = document.getElementById('catNome').value;
+            const descricao = document.getElementById('catDesc').value;
+
+            if (!nome) {
+                alert('❌ Preencha o nome da categoria');
+                return;
+            }
+
+            try {
+                const dados = await fazerRequisicao(`${API_BASE_URL}/categorias`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome, descricao })
+                });
+
+                exibirResposta('categorias', dados, 'success');
+                document.getElementById('catNome').value = '';
+                document.getElementById('catDesc').value = '';
+                alert('✅ Categoria criada com sucesso!');
+            } catch (erro) {
+                exibirResposta('categorias', { erro: erro.message }, 'error');
+            }
+        }
+
+        // 📦 PRODUTOS
+        async function obterProdutos() {
+            try {
+                const dados = await fazerRequisicao(`${API_BASE_URL}/produtos`);
+                exibirResposta('produtos', dados, 'success');
+            } catch (erro) {
+                exibirResposta('produtos', { erro: erro.message }, 'error');
+            }
+        }
+
+        async function criarProduto() {
+            const nome = document.getElementById('prodNome').value;
+            const preco = parseFloat(document.getElementById('prodPreco').value);
+            const categoria = document.getElementById('prodCategoria').value;
+
+            if (!nome || !preco || !categoria) {
+                alert('❌ Preencha todos os campos');
+                return;
+            }
+
+            try {
+                const dados = await fazerRequisicao(`${API_BASE_URL}/produtos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome, preco, categoria })
+                });
+
+                exibirResposta('produtos', dados, 'success');
+                document.getElementById('prodNome').value = '';
+                document.getElementById('prodPreco').value = '';
+                document.getElementById('prodCategoria').value = '';
+                alert('✅ Produto criado com sucesso!');
+            } catch (erro) {
+                exibirResposta('produtos', { erro: erro.message }, 'error');
+            }
+        }
+
+        // 🧪 TESTES
+        async function testarConexao() {
+            try {
+                const dados = await fazerRequisicao(`${API_BASE_URL}/`);
+                exibirResposta('teste', { 
+                    mensagem: '✅ Conexão com servidor OK!',
+                    categorias: dados.length 
+                }, 'success');
+            } catch (erro) {
+                exibirResposta('teste', { erro: erro.message }, 'error');
+            }
+        }
+
+        async function simularTimeout() {
+            try {
+                // Requisição para endpoint que não existe (vai dar timeout)
+                const dados = await fazerRequisicao(`${API_BASE_URL}/nao-existe-mesmo`);
+                exibirResposta('teste', dados, 'success');
+            } catch (erro) {
+                exibirResposta('teste', { 
+                    erro: erro.message,
+                    descricao: 'Erro de conexão simulado'
+                }, 'error');
+            }
+        }
+
+        async function testarErro() {
+            try {
+                const dados = await fazerRequisicao(`${API_BASE_URL}/produtos/99999`);
+                exibirResposta('teste', dados, 'success');
+            } catch (erro) {
+                exibirResposta('teste', { 
+                    erro: erro.message,
+                    descricao: 'Erro 404 - Recurso não encontrado'
+                }, 'error');
+            }
+        }
+
+        // ✅ INICIALIZAÇÃO
+        console.log('✅ API Tester carregado');
+        console.log('🌐 API Base URL:', API_BASE_URL);
+    </script>
+</body>
+</html>
